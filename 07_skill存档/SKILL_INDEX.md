@@ -44,6 +44,7 @@ skill 原文里不再写死盘符。知识库和其他仓库在每台机器上�
 | [suno-music-brief](#suno-music-brief) | 配乐创作 | Suno 两阶段配乐 brief | Claude / Codex |
 | [character-consistency-mj](#character-consistency-mj) | 角色一致性 | MJ 四层金字塔角色一致性 | Claude / Codex |
 | [content-publish-sop](#content-publish-sop) | 内容发布 | 入场票审计 + 平台适配 | Claude / Codex |
+| [video-handoff-compress](#video-handoff-compress) | 视频交付 | 手机视频取片 → 压缩 → 回传上传（三层分离 + 体积先定） | WorkBuddy / Claude / Codex |
 | [aigc-postmortem](#aigc-postmortem) | 创作复盘 | 事实先行的复盘工作流 | Claude / Codex |
 | [ai-short-film-breakdown](#ai-short-film-breakdown) | 短片创作 | AI 短片类型判断与叙事策略 | Claude / Codex |
 | [ai-short-film-screenwriting](#ai-short-film-screenwriting) | 短片剧作 | 灵感 → 可制作 AI 短片方案 | Claude / Codex |
@@ -65,6 +66,7 @@ skill 原文里不再写死盘符。知识库和其他仓库在每台机器上�
 | [yu-lin-wen-skill](#yu-lin-wen-skill) | 图片伪影修复 | 鱼鳞纹、重复薄片、噪点、过锐与错误景深诊断修复 | Codex / GPT Image / Image2 |
 | [kecheng-yugao-skill](#kecheng-yugao-skill) | 课程预告生产 | 指定日期课表 → 课程预告 DOCX、海报 PNG 与可复用 PSD | Codex / Word / Photoshop |
 | [blockout-seedance-production](#blockout-seedance-production) | 视频制片 | 白模锁站位切点 + MJ 原图锁身份 → 样片 → 粗剪 → 1080P 正片 → 成片发布（余温制片流程） | Claude / Codex |
+| [juben-deconstruct](#juben-deconstruct) | 剧本拆解 | 资料包 → DM 学习包：转写 / 版面校正 / 剧透隔离 / 归纳卡片 / 降低学本难度 / 白板密度 | Claude / WorkBuddy |
 
 ---
 
@@ -562,6 +564,38 @@ AI 生成可审核的剪辑草案 + 可执行代码，创作者负责审美判�
 **使用边界**：只做「场景照 + 大字」，**不做人物抠像**（对标正片那层不覆盖）。输出恒为 16:10 B 站封面比例，小红书只是素材来源。追求单张质感请改用 aigc-video-cover-gpt_SKILL 或 aigc-poster-layout。素材权属由项目方负责。
 
 **关联文档**：[[代码排版小红书封面工作流_v1]]（版式量化结论）· [[自动化判据取结构不取文案_v1]]（采集侧的坑）· [[07_skill存档索引]]
+
+---
+
+## juben-deconstruct
+
+**触发词**：「拆本」「剧本拆解」「学剧本」「我要当 DM」「给别人做学习资料」「把剧本转成 md」「剧本归纳」
+
+**用途**：把一个剧本杀资料包变成「能独立带完全场」的学习包。八阶段流水线：盘点去重 → 版面探测 → 全量转写（文字层 / OCR / ASR / 视频抽帧） → 阅读顺序校正 → 知识重组 → 剧透隔离 → 归纳卡片 → 入库推送。内含三层知识结构、剧透红绿灯、对外文档去 PM 化清单、质量校验清单。
+
+**版本状态**：v1.3 · 2026-11-15 更新。三本真机跑通：954《虚拟游戏》（299 页骑马订拼版 PDF + 6 段音频）、247《窗边的女人》（103 页纯 JPG 扫描 + 15 段音视频）、LTC《出逃连体村》（359 页全扫描件 · 多重解答），均 0 报错；对外学习包已按剧透分级分册交付。v1.1 新增「降低学本难度」六步改造（导航化 / 必背分级 / 每表先记一句 / 毁本红线 / 验收后置 / 跨文档一致性）与三路专家交叉验收，判据为「90 分钟走过三关 + 开本当天只带一张双面 A4」；不增加文档数量，只重构原有应用层文档。v1.2 新增「白板演示密度 · 三不写」：板上只留 ≤16 字短标签，推理过程与操作提醒由 DM 口述并回收进逐笔「口述（不上板）」，配全貌 / 单行 / 单笔落笔 / 速抄四条量化判据。v1.3 补上优先级更高的「第 0 步：先找官方板书图」——手册若给了渐进板书，就以官方原图为唯一板面标准（裁图存档 / 内嵌底图 / 紫框只标新增区域 / 补 `.gitignore` 例外），不再自创分区；LTC 实测自创 12 笔 349 字换回官方 6 张原图后，每行 ≤9 字、左 1/4 留白、单次落笔 ≤25 字。量化判据自此只适用于「无官方图、需按 954 形式复刻」的本。
+
+**文件路径**：`07_skill存档/juben-deconstruct/SKILL.md`；随附 `tools/`（7 个参数化脚本 + `requirements.txt`）。
+
+**使用边界**：只产出**文本与方法**，不复制原始资料；剧透内容一律进私有仓库，公开知识库只放方法论与脚本。带人学会的阶段交给 `maieutic-skill`，本 skill 不负责教学问答。
+
+**关联方法论**：[[SKILL_INDEX]] 路径约定 · [[07_skill存档索引]] · 私有剧本库 `Mr-Salticidae/juben-dm-lab`（跨本归纳框架、新本入库 SOP）
+
+---
+
+## video-handoff-compress
+
+**触发词**：「压缩手机里新录的视频」「传回手机，我要在手机端上传」「视频太大不好传」「上传前压一下」「HDR 转发后发灰」
+
+**用途**：手机录制素材的取片 → 压缩 → 回传交付。三层分离（色彩 / 兼容 / 体积）+ 体积先定，含 GPU 单遍配方、adb 路径转换坑、字节数 + MD5 双校验。
+
+**文件路径**：`07_skill存档/video-handoff-compress/SKILL.md`
+
+**版本状态**：v1.0 · 2026-11-20 新建。安装时除在 `07_skill存档/` 落正文外，还需在 `~/.workbuddy/skills/` 下补建同名 Junction（该目录本身不是联接，每个 skill 子目录各自 Junction 挂回本存档）。
+
+**关联方法论**：[[手机HDR视频交付_三层分离与体积先定_v1]] · [[Mac素材包到Windows的两个坑_zip文件名编码与HEVC解码_v1]] · [[图表交付的确定性_坐标绘制胜过自动布局_v1]]
+
+**实跑**：2026-11-20《虚拟游戏》过本单讲解视频 3.83 GB → 169.2 MB（15:26 一帧不差），回传手机双校验通过。
 
 ---
 

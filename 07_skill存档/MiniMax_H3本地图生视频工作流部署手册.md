@@ -1,4 +1,4 @@
-﻿# MiniMax H3 本地图生视频工作流 · 本机部署手册
+# MiniMax H3 本地图生视频工作流 · 本机部署手册
 
 > 本机 RTX 4060 Ti 8GB / 32GB RAM / Windows。480×864 低显存档。
 > 搭建日期 2026-10-15。模型为 **开源权重**(H3 Community License,**商用需单独授权**,Comfy 是官方唯一转售方)。
@@ -108,3 +108,67 @@ ComfyUI 启动日志应见:
 ### 自检验证 (2026-10-15)
 - CI 自检全绿：TailSwitch 0.0s 加载、Frame-Interpolation 0.4s 加载、H3 架构补丁仍生效、ClipProj 完好。
 - workflow JSON link 完整性校验通过：无悬空 link，node8.last_frame<-TailSwitch、node15.images<-RIFE(fps=48)、RIFE.frames<-VAEDecode。
+
+---
+
+## v3 · 1080p / 60fps 产线改造 (2026-11-21)
+
+原手册写「720p+ 成片需云端 regenerate」。本轮实测把本地能力推到 **1080p60 交付**，但要说清楚：
+**1080p 与 60fps 都是后处理做出来的，不是 H3 原生出的**——原生仍是 0.4MP / 24fps。
+
+### 三个关键结论
+
+1. **`--cache-none` 是隐形时间税**。旧启动脚本带它，等于每个 prompt 都从 D 盘重搬 19GB 权重，
+   首镜白等 4~6 分钟。去掉后走 RAM 压力缓存即可。
+2. **步耗时与分辨率几乎无关**，与步数线性相关。W4A8 每步都要解量化 12GB 权重，这是固定开销，
+   所以「拉分辨率」比「加步数」划算。
+3. **`rife-ncnn-vulkan` 的 `-n` 是整段总帧数**，不是每对帧的帧数（实测 4 帧输入 `-n 5` 输出 5 帧）。
+   24→60 直接 `-n round(帧数×2.5)`；且自定义 `-n` 只有 **rife-v4** 模型支持，必须 `-m rife-v4.6`。
+
+### 实测数据
+
+| 项目 | 结果 |
+|---|---|
+| 生成 864×480 × 158 帧 × 20 步 | **354 s**，峰值显存 **7381 MB** / 8188 MB |
+| 生成 480×864 × 39 帧 × 8 步 | 172 s，峰值 7426 MB |
+| 生成 960×544 × 158 帧 × 20 步 | 446 s，峰值显存 7349 MB（0.52MP 也不 OOM） |
+| 后处理 960→1080p60（`--motion-blur --grain 2`，先超分后补帧） | 433 s |
+| 单镜端到端（960×544 正式档） | 约 14.7 min；24h ≈ 98 镜 ≈ 10.7 分钟素材 |
+
+### 产线链路
+
+```
+ComfyUI 生成 24fps 864×480 → 拆帧 → RIFE 补帧 ×2.5（-n 395，rife-v4.6）
+  → Real-ESRGAN ×4（3456×1920）→ lanczos 降到 1920×1080 居中裁切
+  → libx264 crf16 preset slow（可选双帧平均模拟 180° 快门）
+```
+
+工具与脚本落在 `D:\AIGC工作站\99_工具\minimax_h3_tool\`：
+
+- `scripts\h3lib.py` 构图/提交/等待（标准库，无依赖）
+- `scripts\run_test.py` 单镜生成 + 显存与耗时采样
+- `scripts\post_1080p60.py` 补帧 + 超分 + 编码（含 `--motion-blur` / `--grain` / `--order`）
+- `scripts\produce.py` 分镜清单批处理：`state.json` 断点续跑、服务挂了自动拉起、连续失败自停
+- `docs\1080p60产线.md` 完整说明与质量取舍
+
+### 音轨（2026-11-21 补齐，音画同步为硬要求）
+
+- 权重：`vae/minimax_h3_audio_vae_fp32.safetensors`（577 MB，`Comfy-Org/MiniMax-H3`），放 `models\vae`。
+- 节点链：`VAELoader(audio vae)` → `VAEDecodeAudio(samples=采样 latent)` → `CreateVideo.audio`。
+- **同步是结构保证的**：FL2VA 在同一 latent 里联合去噪视频与音频，不存在两条独立生成再对齐的问题。
+- 原生 32 kHz 立体声；交付时 `-c:a aac -ar 48000` 升采样，时长用 `-shortest` 对齐（实测视频 6.583 s / 音频 6.570 s，差 13 ms = AAC 一帧粒度）。
+- **代价**：开音轨后采样近乎翻倍——960×544×158×20 步 从 446 s 涨到 **881 s**。
+- **同步实测（事件级）**：拍手镜头的手部运动峰 1.625 s / 2.125 s，对应音频 onset 1.65 s / 2.16 s，Δ≈25~35 ms（< 1 视频帧 41.7 ms），在 ITU-R BT.1359 容忍区间内。整体互相关对环境声镜头会给出假偏移，别用。
+
+### 成片质检（自动，2026-11-22）
+
+每镜后处理完自动跑 `scripts\quality_check.py`（`look_video` 的脚本版），判据：分辨率/帧率/时长、
+首帧黑屏、冻帧 ≥1s、整段静音（max ≤ -60dB）、缺音轨/多音轨、削波、声道、中途黑场、pix_fmt 与 faststart。
+**不通过就换种子重生成**（不是重做后处理——原片有问题时重做后处理白费），结果落 `state.json` 的 `_qc`。
+
+### 质量取舍（必须对作者讲清）
+
+- 1080p 是 GAN 补出来的：近景可信，远景/运动中的细节是"编"的，200% 放大见塑料感；`--grain 2~4` 可补回颗粒。
+- 60fps 是插帧：慢镜、风格化素材效果好；快速转头、手部快动、发丝掠过画面处伪影最明显，这类镜头建议留 24fps 版本。
+- 本地缺 audio VAE 权重，H3 的原生音轨暂时出不来，配乐走 Suno、音效后期。
+- 后处理前必须 `POST /free {"unload_models":true,"free_memory":true}`，否则 ComfyUI 占着 7.3GB，ncnn 超分慢一半以上。
