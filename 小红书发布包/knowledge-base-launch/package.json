@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "export": "node export_cards.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright": "^1.60.0"
+  }
+}

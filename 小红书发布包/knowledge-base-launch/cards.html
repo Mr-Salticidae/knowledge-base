@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>跳蛛先生 · AIGC 创作知识库小红书首发卡片</title>
+  <style>
+    :root {
+      --paper: #f4efe6;
+      --paper-2: #ebe2d5;
+      --paper-3: #fffaf1;
+      --ink: #1f1b18;
+      --muted: #7a7168;
+      --github: #24292f;
+      --red: #c93a3a;
+      --orange: #d98b2b;
+      --blue: #2f6fa3;
+      --green: #3b7d4d;
+      --purple: #6e5aa4;
+      --brown: #9a6743;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #d8d0c4;
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+      letter-spacing: 0;
+    }
+
+    main {
+      display: grid;
+      gap: 32px;
+      justify-content: center;
+      padding: 32px;
+    }
+
+    .card {
+      position: relative;
+      width: 1080px;
+      height: 1440px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(31, 27, 24, 0.035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(31, 27, 24, 0.028) 1px, transparent 1px),
+        radial-gradient(circle at 20% 0%, rgba(255, 250, 241, 0.75), transparent 34%),
+        var(--paper);
+      background-size: 54px 54px, 54px 54px, 100% 100%, 100% 100%;
+      padding: 74px 76px 62px;
+      isolation: isolate;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border: 2px solid rgba(31, 27, 24, 0.12);
+      pointer-events: none;
+    }
+
+    .topline,
+    .footer {
+      position: absolute;
+      left: 76px;
+      right: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 25px;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .topline {
+      top: 48px;
+    }
+
+    .footer {
+      bottom: 42px;
+    }
+
+    .repo {
+      color: var(--github);
+      font-weight: 700;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin-bottom: 30px;
+      color: var(--red);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      font-family: "Noto Serif SC", SimSun, "Songti SC", serif;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: 94px;
+      line-height: 1.12;
+      max-width: 860px;
+    }
+
+    h2 {
+      font-size: 76px;
+      line-height: 1.15;
+      max-width: 880px;
+    }
+
+    .lead {
+      margin: 36px 0 0;
+      color: var(--github);
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.36;
+      max-width: 860px;
+    }
+
+    .body-text {
+      margin-top: 36px;
+      color: var(--ink);
+      font-size: 35px;
+      line-height: 1.55;
+      max-width: 870px;
+    }
+
+    .body-text strong {
+      color: var(--red);
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .hero-map {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 830px;
+    }
+
+    .map-node {
+      min-height: 96px;
+      border: 2px solid rgba(31, 27, 24, 0.16);
+      background: rgba(255, 250, 241, 0.62);
+      padding: 20px 22px;
+      font-size: 29px;
+      line-height: 1.22;
+      font-weight: 700;
+    }
+
+    .map-node span {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 44px;
+    }
+
+    .pill {
+      border: 2px solid rgba(31, 27, 24, 0.16);
+      background: var(--paper-3);
+      padding: 16px 22px;
+      color: var(--github);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .point-list {
+      display: grid;
+      gap: 20px;
+      margin-top: 50px;
+      max-width: 880px;
+    }
+
+    .point {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 18px;
+      align-items: start;
+      padding: 22px 24px;
+      border-left: 8px solid var(--blue);
+      background: rgba(255, 250, 241, 0.7);
+    }
+
+    .point:nth-child(2n) {
+      border-left-color: var(--orange);
+    }
+
+    .point:nth-child(3n) {
+      border-left-color: var(--green);
+    }
+
+    .num {
+      color: var(--muted);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.32;
+    }
+
+    .point-title {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: 35px;
+      font-weight: 800;
+      line-height: 1.24;
+    }
+
+    .point-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 27px;
+      line-height: 1.34;
+    }
+
+    .audience-grid,
+    .folder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 50px;
+      max-width: 880px;
+    }
+
+    .audience,
+    .folder {
+      min-height: 178px;
+      padding: 26px;
+      border: 2px solid rgba(31, 27, 24, 0.16);
+      background: rgba(255, 250, 241, 0.68);
+    }
+
+    .audience .icon,
+    .folder .icon {
+      margin-bottom: 20px;
+      color: var(--red);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 31px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .audience-title,
+    .folder-title {
+      margin: 0 0 10px;
+      font-size: 34px;
+      font-weight: 850;
+      line-height: 1.24;
+    }
+
+    .audience-copy,
+    .folder-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 25px;
+      line-height: 1.36;
+    }
+
+    .folder:nth-child(1) .icon { color: var(--orange); }
+    .folder:nth-child(2) .icon { color: var(--orange); }
+    .folder:nth-child(3) .icon { color: var(--green); }
+    .folder:nth-child(4) .icon { color: var(--blue); }
+    .folder:nth-child(5) .icon { color: var(--purple); }
+    .folder:nth-child(6) .icon { color: var(--brown); }
+
+    .route-list {
+      display: grid;
+      gap: 18px;
+      margin-top: 48px;
+      max-width: 880px;
+    }
+
+    .route {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 22px;
+      align-items: center;
+      min-height: 110px;
+      padding: 20px 24px;
+      background: rgba(255, 250, 241, 0.72);
+      border: 2px solid rgba(31, 27, 24, 0.14);
+    }
+
+    .route-index {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      color: var(--paper-3);
+      background: var(--github);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .route-name {
+      margin: 0;
+      font-size: 35px;
+      font-weight: 850;
+      line-height: 1.22;
+    }
+
+    .route-desc {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 24px;
+      line-height: 1.34;
+    }
+
+    .workflow {
+      margin-top: 54px;
+      max-width: 880px;
+    }
+
+    .workflow-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 22px;
+      min-height: 128px;
+    }
+
+    .workflow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 57px;
+      top: 86px;
+      bottom: -18px;
+      border-left: 3px dashed rgba(31, 27, 24, 0.22);
+    }
+
+    .workflow-badge {
+      display: grid;
+      place-items: center;
+      width: 116px;
+      height: 76px;
+      color: var(--paper-3);
+      background: var(--blue);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .workflow-card {
+      padding: 22px 26px;
+      background: rgba(255, 250, 241, 0.72);
+      border: 2px solid rgba(31, 27, 24, 0.14);
+    }
+
+    .workflow-card h3 {
+      margin: 0 0 10px;
+      font-size: 35px;
+      line-height: 1.2;
+    }
+
+    .workflow-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 26px;
+      line-height: 1.34;
+    }
+
+    .boundary-grid {
+      display: grid;
+      gap: 22px;
+      margin-top: 50px;
+      max-width: 880px;
+    }
+
+    .boundary {
+      padding: 28px 30px;
+      background: rgba(255, 250, 241, 0.72);
+      border-left: 10px solid var(--red);
+    }
+
+    .boundary:nth-child(2) {
+      border-left-color: var(--github);
+    }
+
+    .boundary:nth-child(3) {
+      border-left-color: var(--blue);
+    }
+
+    .boundary h3 {
+      margin: 0 0 10px;
+      font-size: 38px;
+      line-height: 1.2;
+    }
+
+    .boundary p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 27px;
+      line-height: 1.38;
+    }
+
+    .cta-box {
+      margin-top: 56px;
+      padding: 48px 46px;
+      background: var(--github);
+      color: var(--paper-3);
+    }
+
+    .cta-label {
+      color: rgba(255, 250, 241, 0.72);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .cta-link {
+      margin: 30px 0 0;
+      overflow-wrap: anywhere;
+      color: var(--paper-3);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.28;
+    }
+
+    .search {
+      margin-top: 30px;
+      padding-top: 28px;
+      border-top: 2px solid rgba(255, 250, 241, 0.18);
+      color: rgba(255, 250, 241, 0.82);
+      font-size: 30px;
+      line-height: 1.4;
+    }
+
+    .star {
+      margin-top: 44px;
+      color: var(--red);
+      font-family: "Noto Serif SC", SimSun, "Songti SC", serif;
+      font-size: 58px;
+      font-weight: 900;
+      line-height: 1.18;
+    }
+
+    .stamp {
+      position: absolute;
+      right: 76px;
+      bottom: 134px;
+      transform: rotate(-6deg);
+      border: 5px solid var(--red);
+      color: var(--red);
+      padding: 18px 22px;
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 28px;
+      font-weight: 900;
+      z-index: 2;
+    }
+
+    .mark-line {
+      width: 210px;
+      height: 8px;
+      margin-top: 32px;
+      background: var(--red);
+    }
+
+    .caption {
+      margin-top: 32px;
+      color: var(--muted);
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 24px;
+      line-height: 1.42;
+    }
+
+    @media (max-width: 1120px) {
+      main {
+        padding: 16px;
+      }
+
+      .card {
+        width: min(100vw - 32px, 1080px);
+        height: auto;
+        aspect-ratio: 3 / 4;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" id="card-1">
+      <div class="topline"><span>// LAUNCH 01</span><span class="repo">Mr-Salticidae/knowledge-base</span></div>
+      <div class="content">
+        <div class="section-label">AIGC KNOWLEDGE BASE</div>
+        <h1>我把自己的 AIGC 创作知识库公开了</h1>
+        <p class="lead">Midjourney / Suno / 可灵 / Prompt / 复盘 / 代码样例</p>
+        <div class="hero-map">
+          <div class="map-node"><span>01</span>sref 档案</div>
+          <div class="map-node"><span>02</span>参数行为</div>
+          <div class="map-node"><span>03</span>prompt 模板</div>
+          <div class="map-node"><span>04</span>方法论复盘</div>
+        </div>
+        <div class="pill-row">
+          <div class="pill">Obsidian Vault</div>
+          <div class="pill">GitHub Public</div>
+          <div class="pill">CC BY-NC 4.0</div>
+        </div>
+      </div>
+      <div class="stamp">OPEN NOTES</div>
+      <div class="footer"><span>跳蛛先生 · 创作知识库</span><span>1/8</span></div>
+    </section>
+
+    <section class="card" id="card-2">
+      <div class="topline"><span>// POSITION 02</span><span class="repo">不是素材包</span></div>
+      <div class="content">
+        <div class="section-label">WHAT IT IS</div>
+        <h2>这里存的不是图，是“我学到了什么”。</h2>
+        <div class="mark-line"></div>
+        <div class="point-list">
+          <div class="point">
+            <div class="num">01</div>
+            <div><p class="point-title">方法论</p><p class="point-copy">把一次创作里真正能复用的判断沉淀下来。</p></div>
+          </div>
+          <div class="point">
+            <div class="num">02</div>
+            <div><p class="point-title">工具行为</p><p class="point-copy">记录 MJ、niji、Suno、可灵等工具的脾气和边界。</p></div>
+          </div>
+          <div class="point">
+            <div class="num">03</div>
+            <div><p class="point-title">复盘结论</p><p class="point-copy">从获奖图、短片、音乐和发布数据里抽出可迁移经验。</p></div>
+          </div>
+          <div class="point">
+            <div class="num">04</div>
+            <div><p class="point-title">可复用 insight</p><p class="point-copy">不是收藏夹，是下一次创作能直接调用的判断库。</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>“产物”不入库，“发现”才入库</span><span>2/8</span></div>
+    </section>
+
+    <section class="card" id="card-3">
+      <div class="topline"><span>// FOR 03</span><span class="repo">AIGC 同好</span></div>
+      <div class="content">
+        <div class="section-label">WHO SHOULD READ</div>
+        <h2>如果你也在做 AI 创作，这个库可能能省几次撞墙。</h2>
+        <div class="audience-grid">
+          <div class="audience">
+            <div class="icon">IMG</div>
+            <p class="audience-title">AI 图像创作者</p>
+            <p class="audience-copy">研究风格、角色一致性、构图与审美判断。</p>
+          </div>
+          <div class="audience">
+            <div class="icon">VID</div>
+            <p class="audience-title">AI 视频 / 音乐创作者</p>
+            <p class="audience-copy">关注图生视频、配乐、卡点和短片工作流。</p>
+          </div>
+          <div class="audience">
+            <div class="icon">LAB</div>
+            <p class="audience-title">工具边界研究者</p>
+            <p class="audience-copy">想看 MJ、Suno、可灵、Seedance 的实测脾气。</p>
+          </div>
+          <div class="audience">
+            <div class="icon">MOC</div>
+            <p class="audience-title">Obsidian 笔记用户</p>
+            <p class="audience-copy">想搭一套自己的创作知识地图。</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>创作者判断 + AI 执行</span><span>3/8</span></div>
+    </section>
+
+    <section class="card" id="card-4">
+      <div class="topline"><span>// STRUCTURE 04</span><span class="repo">README = MOC</span></div>
+      <div class="content">
+        <div class="section-label">WHAT'S INSIDE</div>
+        <h2>仓库里有什么？</h2>
+        <div class="folder-grid">
+          <div class="folder">
+            <div class="icon">01</div>
+            <p class="folder-title">sref 档案</p>
+            <p class="folder-copy">每个编号一份“脾气档案”。</p>
+          </div>
+          <div class="folder">
+            <div class="icon">02</div>
+            <p class="folder-title">参数行为档案</p>
+            <p class="folder-copy">seed / oref / multi-sref 等实测。</p>
+          </div>
+          <div class="folder">
+            <div class="icon">03</div>
+            <p class="folder-title">prompt 模板库</p>
+            <p class="folder-copy">基础句、避雷词、获奖图复盘。</p>
+          </div>
+          <div class="folder">
+            <div class="icon">04</div>
+            <p class="folder-title">方法论与洞察</p>
+            <p class="folder-copy">角色、审美、视频、协作经验。</p>
+          </div>
+          <div class="folder">
+            <div class="icon">05</div>
+            <p class="folder-title">视觉系统</p>
+            <p class="folder-copy">IP 视觉规则和世界观沉淀。</p>
+          </div>
+          <div class="folder">
+            <div class="icon">06</div>
+            <p class="folder-title">代码资产</p>
+            <p class="folder-copy">封面、MV、视频管线样例。</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>从 README 顺着双链跳就行</span><span>4/8</span></div>
+    </section>
+
+    <section class="card" id="card-5">
+      <div class="topline"><span>// START 05</span><span class="repo">先看这几条线</span></div>
+      <div class="content">
+        <div class="section-label">READING ROUTES</div>
+        <h2>最值得先看的 5 条线</h2>
+        <div class="route-list">
+          <div class="route">
+            <div class="route-index">01</div>
+            <div><p class="route-name">角色一致性金字塔</p><p class="route-desc">从顶层理解角色怎么被锁住。</p></div>
+          </div>
+          <div class="route">
+            <div class="route-index">02</div>
+            <div><p class="route-name">sref 编号独立律</p><p class="route-desc">每个 sref 都像一个独立摄影师。</p></div>
+          </div>
+          <div class="route">
+            <div class="route-index">03</div>
+            <div><p class="route-name">可灵图生视频规律</p><p class="route-desc">图生视频的可控边界和红线。</p></div>
+          </div>
+          <div class="route">
+            <div class="route-index">04</div>
+            <div><p class="route-name">Suno 两阶段工作流</p><p class="route-desc">先让工具长出东西，再做人类判断。</p></div>
+          </div>
+          <div class="route">
+            <div class="route-index">05</div>
+            <div><p class="route-name">Prompt 极简化原则</p><p class="route-desc">很多时候，不是更长就更准。</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>入口少一点，读起来会更快</span><span>5/8</span></div>
+    </section>
+
+    <section class="card" id="card-6">
+      <div class="topline"><span>// MAINTAIN 06</span><span class="repo">用即更新</span></div>
+      <div class="content">
+        <div class="section-label">HOW IT GROWS</div>
+        <h2>每次创作后，只沉淀真正能复用的发现。</h2>
+        <div class="workflow">
+          <div class="workflow-step">
+            <div class="workflow-badge">MAKE</div>
+            <div class="workflow-card"><h3>先完成一次真实创作</h3><p>图像、视频、音乐、发布复盘都可以，但必须来自实际撞墙。</p></div>
+          </div>
+          <div class="workflow-step">
+            <div class="workflow-badge">THINK</div>
+            <div class="workflow-card"><h3>再抽出可迁移 insight</h3><p>保留判断、规律、边界，不把项目产物原封不动塞进来。</p></div>
+          </div>
+          <div class="workflow-step">
+            <div class="workflow-badge">LINK</div>
+            <div class="workflow-card"><h3>最后挂进 Obsidian 图谱</h3><p>双链、MOC、标签配色，让新发现能接回旧方法论。</p></div>
+          </div>
+        </div>
+        <p class="caption">原则：少即是多 · 用即更新 · 不写废话</p>
+      </div>
+      <div class="footer"><span>不是日记，是长期资产</span><span>6/8</span></div>
+    </section>
+
+    <section class="card" id="card-7">
+      <div class="topline"><span>// BOUNDARY 07</span><span class="repo">公开说明</span></div>
+      <div class="content">
+        <div class="section-label">READ BEFORE USE</div>
+        <h2>公开的是方法论与代码样例，不是开箱即用工具。</h2>
+        <div class="boundary-grid">
+          <div class="boundary">
+            <h3>素材不在仓库里</h3>
+            <p>图、音频、视频成品通常不公开；这里主要记录“怎么判断”。</p>
+          </div>
+          <div class="boundary">
+            <h3>代码是工作流样例</h3>
+            <p>部分脚本带项目上下文，适合读结构，不保证换台电脑直接运行。</p>
+          </div>
+          <div class="boundary">
+            <h3>许可：CC BY-NC 4.0</h3>
+            <p>欢迎非商业参考、改写、分享；引用时请保留作者和仓库链接。</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>边界清楚，复用才舒服</span><span>7/8</span></div>
+    </section>
+
+    <section class="card" id="card-8">
+      <div class="topline"><span>// GET IT 08</span><span class="repo">GitHub 自取</span></div>
+      <div class="content">
+        <div class="section-label">STAR IF USEFUL</div>
+        <h2>想看就去 GitHub 自取</h2>
+        <div class="cta-box">
+          <div class="cta-label">REPOSITORY</div>
+          <p class="cta-link">github.com/Mr-Salticidae/knowledge-base</p>
+          <p class="search">如果链接打不开，也可以搜：<br><span class="mono">Mr-Salticidae knowledge-base</span></p>
+        </div>
+        <p class="star">觉得有用的话，顺手点个 Star。</p>
+        <p class="caption">后面会继续更新新的创作复盘、工具行为测试和方法论笔记。</p>
+      </div>
+      <div class="footer"><span>跳蛛先生 / Mr. Jumping Spider</span><span>8/8</span></div>
+    </section>
+  </main>
+</body>
+</html>
